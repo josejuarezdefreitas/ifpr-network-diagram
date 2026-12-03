@@ -1,0 +1,9 @@
+{
+  "name": "ifpr-network-diagram",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test model.test.mjs",
+    "check": "node --check main.js && node --check model.mjs"
+  }
+}

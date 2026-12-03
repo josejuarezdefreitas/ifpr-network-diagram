@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>INSTITUTO FEDERAL DO PARANÁ - União da Vitória</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -10,7 +10,7 @@
     <div id="auth-overlay" class="modal-overlay">
         <div class="modal-content">
             <h3>Acesso Restrito</h3>
-            <p style="text-align: center; margin-bottom: 20px;">Por favor, faça login para editar o diagrama.</p>
+            <p style="text-align: center; margin-bottom: 20px;">Entre para consultar ou editar o mapa da rede.</p>
             <form id="login-form">
                 <label for="login-email">Email:</label>
                 <input type="email" id="login-email" required>
@@ -25,9 +25,9 @@
     </div>
 
     <header class="header">
-        <h1>🏛️ INSTITUTO FEDERAL DO PARANÁ - União da Vitória</h1>
+        <h1>IFPR · União da Vitória</h1>
         <div class="header-controls">
-            <p>Layout de Rede Interativo</p>
+            <p>Mapa da rede do campus</p>
             <div id="user-status" style="display: none; margin-top: 10px;">
                 <span id="user-email" style="color: white; margin-right: 15px;"></span>
                 <button id="btn-logout" style="padding: 5px 10px; border-radius: 5px; border: none; cursor: pointer;">Sair</button>
@@ -36,10 +36,40 @@
     </header>
 
     <main class="network-container" id="main-content" style="display: none;">
+        <div class="map-toolbar">
+            <div><strong id="mode-label">Modo de consulta</strong> <span id="connection-status">○ Sem conexão</span></div>
+            <div class="toolbar-actions">
+                <button id="btn-mode" type="button" disabled aria-pressed="false">Editar mapa</button>
+                <button id="btn-undo" type="button" disabled>Desfazer</button>
+                <button id="btn-redo" type="button" disabled>Refazer</button>
+                <button id="btn-fullscreen" type="button">Tela cheia</button>
+                <button id="btn-link-list" type="button">Conexões</button>
+                <a href="https://josejuarezdefreitas.github.io/mapa-de-portas-ifpr/" target="_blank" rel="noopener noreferrer">Mapa de portas ↗</a>
+                <a href="https://josejuarezdefreitas.github.io/painel-monitoramento-rede-ifpruv/" target="_blank" rel="noopener noreferrer">Monitoramento ↗</a>
+            </div>
+        </div>
+        <div class="sync-bar">
+            <span id="sync-status" role="status" aria-live="polite">Aguardando autenticação…</span>
+            <button id="btn-reload" type="button">Carregar novamente</button>
+            <button id="btn-retry-save" type="button" hidden>Tentar salvar</button>
+            <button id="btn-server" type="button" hidden>Descartar edição local</button>
+        </div>
+        <div class="filter-bar">
+            <label class="search-label" for="search">Buscar equipamento
+                <input id="search" type="search" placeholder="Nome, IP, MAC, patrimônio ou sala" autocomplete="off">
+            </label>
+            <label for="filter-type">Tipo<select id="filter-type"><option value="">Todos os tipos</option></select></label>
+            <label for="filter-location">Local<select id="filter-location"><option value="">Todos os locais</option></select></label>
+            <button id="btn-filters-clear" type="button">Limpar filtros</button>
+        </div>
+        <div id="search-results" class="result-list" hidden aria-label="Resultados da busca"></div>
+        <div id="link-list" class="result-list" hidden aria-label="Conexões cadastradas"></div>
+        <p id="device-count" class="device-count">Carregando equipamentos…</p>
         <div class="network-diagram" id="networkDiagram">
             <div id="canvas">
                 <svg id="connections-svg"></svg>
             </div>
+            <p id="empty-message" class="empty-message" role="status">Carregando equipamentos…</p>
             <div class="view-controls">
                 <button id="zoom-out" title="Reduzir Zoom (Scroll Out)">➖</button>
                 <button id="zoom-in" title="Ampliar Zoom (Scroll In)">➕</button>
@@ -49,19 +79,21 @@
             </div>
         </div>
 
-        <section class="control-panel">
+        <details class="control-panel" open>
+            <summary>Ferramentas e ajuda</summary>
             <div class="panel-header">
                 <h3>🔧 Dispositivos</h3>
                 <div class="control-buttons">
-                    <button id="btn-import">📂 Importar JSON</button>
-                    <button id="btn-export">💾 Exportar JSON</button>
-                    <button id="btn-clear">🧹 Limpar Tudo</button>
+                    <button id="btn-import" disabled>📂 Importar JSON</button>
+                    <button id="btn-export" disabled>💾 Exportar JSON</button>
+                    <button id="btn-clear" disabled>🧹 Limpar Tudo</button>
                     <input type="file" id="import-file" accept=".json" style="display: none;">
                 </div>
             </div>
             <div class="device-templates">
                  <button id="add-router" class="template-item"><div>📡</div><div>Router</div></button>
                  <button id="add-switch" class="template-item"><div>🔀</div><div>Switch</div></button>
+                 <button id="add-ap" class="template-item"><div>📶</div><div>Access Point</div></button>
                  <button id="add-server" class="template-item"><div>🖥️</div><div>Servidor</div></button>
                  <button id="add-firewall" class="template-item"><div>🔥</div><div>Firewall</div></button>
                  <button id="add-endpoint" class="template-item"><div>💻</div><div>Endpoint</div></button>
@@ -75,6 +107,8 @@
              <div class="instructions">
                 <h4>📋 Como usar:</h4>
                 <ul>
+                    <li><strong>Consultar:</strong> Dê um duplo-clique no equipamento, ou selecione-o pelo teclado e pressione Enter.</li>
+                    <li><strong>Editar:</strong> Ative <b>Editar mapa</b> antes de adicionar, mover, conectar ou excluir.</li>
                     <li><strong>Adicionar:</strong> Clique em um modelo acima para adicionar um dispositivo ao centro da tela.</li>
                     <li><strong>Editar:</strong> Dê um <b>duplo-clique</b> em um dispositivo para editar suas propriedades.</li>
                     <li><strong>Conectar:</strong> Segure <b>Shift</b>, clique no dispositivo de origem e depois no de destino.</li>
@@ -84,27 +118,34 @@
                     <li><strong>Deletar:</strong> Selecione um ou mais dispositivos e pressione a tecla <b>Delete</b> ou <b>Backspace</b>.</li>
                 </ul>
             </div>
-        </section>
+        </details>
     </main>
 
     <div id="edit-modal" class="modal-overlay" style="display: none;">
-    <div class="modal-content">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <h3 id="modal-title">Editar Dispositivo</h3>
         <form id="edit-form">
             <label for="modal-name">Nome do Dispositivo:</label>
             <input type="text" id="modal-name" required>
 
-            <label for="modal-Localização">Localização:</label>
-            <input type="text" id="modal-Localização">
-			
+            <label for="modal-location">Localização (bloco, sala ou rack):</label>
+            <input type="text" id="modal-location" placeholder="Bloco 1 · Sala de TI · Rack 01">
+
 			<label for="modal-ip">Endereço IP:</label>
-            <input type="text" id="modal-ip">placeholder="192.168.0.0">
-			
-			<label for="modal-MAC">Endereço MAC:</label>
-            <input type="text" id="modal-MAC">placeholder="00:00:00:00:00:00">
-			
-			<label for="modal-Patrimonio">Patrimonio:</label>
-            <input type="text" id="modal-Patrimonio">
+            <input type="text" id="modal-ip" placeholder="192.168.0.10">
+
+			<label for="modal-mac">Endereço MAC:</label>
+            <input type="text" id="modal-mac" placeholder="00:00:00:00:00:00">
+
+			<label for="modal-patrimony">Patrimônio:</label>
+            <input type="text" id="modal-patrimony">
+
+            <label for="modal-ssid">SSID (Wi-Fi):</label>
+            <input type="text" id="modal-ssid" placeholder="Nome da rede sem fio">
+            <label for="modal-vlans">VLANs:</label>
+            <input type="text" id="modal-vlans" placeholder="Ex.: 10, 20, 40">
+            <label for="modal-uplink">Switch e porta de conexão / PoE:</label>
+            <input type="text" id="modal-uplink" placeholder="Ex.: SW Bloco 1 · porta 12 · PoE">
 
             <label for="modal-info">Informações Adicionais:</label>
             <input type="text" id="modal-info">
@@ -131,8 +172,22 @@
     </div>
 </div>
 
+    <div id="connection-modal" class="modal-overlay" hidden>
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="link-title">
+            <h3 id="link-title">Conexão</h3>
+            <form id="link-form">
+                <label for="link-fromPort">Porta de origem:</label><input type="text" id="link-fromPort" placeholder="Ex.: 1/0/24">
+                <label for="link-toPort">Porta de destino:</label><input type="text" id="link-toPort" placeholder="Ex.: 1/0/48">
+                <label for="link-medium">Meio físico:</label><input type="text" id="link-medium" list="media-options" placeholder="Fibra, Cobre, Sem fio…">
+                <datalist id="media-options"><option value="Fibra"><option value="Cobre"><option value="Sem fio"><option value="Virtual"></datalist>
+                <label for="link-speed">Velocidade:</label><input type="text" id="link-speed" placeholder="Ex.: 1 Gbps, 10 Gbps">
+                <label for="link-vlans">VLANs:</label><input type="text" id="link-vlans" placeholder="Ex.: 10, 20 (trunk)">
+                <div class="modal-buttons"><button type="button" id="link-delete" class="danger">Excluir conexão</button><button type="button" id="link-cancel">Fechar</button><button type="submit" id="link-save">Salvar</button></div>
+            </form>
+        </div>
+    </div>
+
     <script type="module" src="main.js"></script>
 </body>
 
 </html>
-
