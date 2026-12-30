@@ -1,4 +1,4 @@
-import {iniciar} from './fisico.js?v=20261230-2'
+import {iniciar} from './fisico.js?v=20261230-3'
 // ===================================================================================
 // ARQUIVO: main.js (Versão Melhorada com Autenticação)
 // ===================================================================================
@@ -108,7 +108,14 @@ function loadState() {
     unsubscribeState = onValue(diagramStateRef, snap => {
         try {
             const raw = snap.val();
+            const previous=physical;
             physical = raw?.physicalV1 || null;
+            if(loaded && previous && physical && previous.health?.at!==physical.health?.at &&
+                equal(previous.layout,physical.layout) && equal(previous.seats,physical.seats) &&
+                equal(remoteState,normalizeState(raw)) && previous.catalog && physical.catalog){
+                mostrarFisico?.health(physical.health);
+                return;
+            }
             remoteState = normalizeState(raw);
             if ($('fisico').open) mostrarFisico(devices,physical,connected);
             const firstLoad = !loaded;
@@ -235,19 +242,20 @@ function focusDevice(id) {
     panY = diagram.clientHeight / 2 - d.y - el.offsetHeight / 2;
     selectedDeviceIds = [id]; applyViewTransform(); updateSelectionVisuals(); el.focus({preventScroll:true});
 }
-async function saveSeat(key, before, xy) {
+async function saveSeat(key, before, xy, layout=false) {
     const user = auth.currentUser;
     if (!user || !connected || !loaded || pending || saving || seatSaving) throw Error('Conecte-se e conclua as alterações pendentes antes de posicionar.');
-    const path = ref(database,'diagramState/physicalV1/seats/'+key);
+    const path = ref(database,layout?'diagramState/physicalV1/layout':'diagramState/physicalV1/seats/'+key);
     const revision = crypto.randomUUID();
     seatSaving = true;
     refreshControls();
     try {
         const result = await runTransaction(path, current => {
             if (auth.currentUser?.uid !== user.uid || !equal(current,before)) return;
+            if(layout)return {...xy,revision};
             return xy ? {x:xy[0],y:xy[1],revision} : null;
         }, {applyLocally:false});
-        if (!result.committed) throw Error('Outra sessão alterou a mesa. Confira a posição atual e selecione novamente.');
+        if (!result.committed) throw Error('Outra sessão alterou o mapa. Confira os dados atuais e tente novamente.');
     } finally { seatSaving=false;refreshControls(); }
 }
 let mostrarFisico

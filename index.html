@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>INSTITUTO FEDERAL DO PARANÁ - União da Vitória</title>
-    <link rel="stylesheet" href="style.css?v=20261230-2">
-<link rel="stylesheet" href="fisico.css?v=20261230-2"></head>
+    <link rel="stylesheet" href="style.css?v=20261230-3">
+<link rel="stylesheet" href="fisico.css?v=20261230-3"></head>
 <body>
     <div id="auth-overlay" class="modal-overlay">
         <div class="modal-content">
@@ -190,10 +190,19 @@
 
     <dialog id="fisico" aria-label="Mapa físico">
 <div class="tools"><h1>Mapa físico</h1><select aria-label="Planta"></select><button class="zoomOut" aria-label="Reduzir">−</button><button class="zoomIn" aria-label="Ampliar">+</button><button class="back">Voltar ao mapa lógico</button></div>
+<div class="health"><strong>Zabbix</strong><span data-state="online">Online</span><span data-state="offline">Offline</span><span data-state="alert">Alerta</span><span data-state="unknown">Sem dados</span><small></small></div>
 <div class="layout"><div class="sheet"><div class="planta"></div></div>
-<div class="info"><select class="room" aria-label="Sala"></select><input type="search" placeholder="Buscar em todo o campus" aria-label="Buscar equipamento"><h2></h2><div class="count"></div><div class="records"></div></div></div>
+<div class="info"><select class="room" aria-label="Sala"></select><input type="search" placeholder="Buscar em todo o campus" aria-label="Buscar equipamento"><h2></h2><div class="count"></div><details class="editRoom"><summary>Editar salas</summary>
+<label>Nome da sala<input class="roomName" maxlength="80"></label>
+<button class="rename">Renomear</button> <button class="movePin">Mover ponto</button>
+<label>Nome da nova sala<input class="newRoom" maxlength="80"></label>
+<button class="divide">Dividir sala</button>
+<p>Marque o centro da nova sala na planta. Em seguida, selecione os equipamentos que deseja transferir e o destino. A planta original é preservada.</p>
+<label>Destino<select class="destination"></select></label>
+<button class="transfer">Transferir selecionados</button>
+</details><div class="records"></div></div></div>
 <div class="note"></div><div class="seatStatus" role="status"></div></dialog>
-<script type="module" src="main.js?v=20261230-2"></script>
+<script type="module" src="main.js?v=20261230-3"></script>
 </body>
 
 </html>

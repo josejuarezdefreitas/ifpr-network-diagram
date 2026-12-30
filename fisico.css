@@ -29,3 +29,22 @@
 #fisico .seatStatus{font-size:14px;font-weight:600;color:#075e51}
 #fisico .seatStatus.error{color:#9a301b}
 #fisico .seatmode[aria-pressed=true]{background:#086554;color:white}
+
+#fisico .health{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+#fisico .health small{margin-left:auto;font-size:13px}
+#fisico [data-state=online]{--pc:#148348}
+#fisico [data-state=offline]{--pc:#c12939}
+#fisico [data-state=alert]{--pc:#ffc928}
+#fisico [data-state=unknown]{--pc:#667686}
+#fisico .health span:before,#fisico .records em:before{content:"";display:inline-block;background:var(--pc);border-radius:50%;width:11px;height:11px;margin-right:6px}
+#fisico .planta button.seat[data-state]{background:var(--pc);font-weight:bold}
+#fisico .planta button.seat[data-state=alert]{color:#312602}
+#fisico .records button[data-state]{border-left:5px solid var(--pc)}
+#fisico .records em{display:block;font-size:13px;font-style:normal;margin-top:5px}
+#fisico .editRoom{padding:9px;background:#f0f5f5;border-radius:10px;font-size:13px}
+#fisico summary{cursor:pointer;font-weight:600}
+#fisico .editRoom label,#fisico .editRoom p{display:block;margin:10px 0}
+#fisico .editRoom input,#fisico .editRoom select{width:100%;margin-top:5px}
+#fisico .records label{display:block;font-size:13px;margin:6px}
+#fisico .records input[type=checkbox]{width:auto}
+#fisico .info:has(.editRoom:not([open])) .records label{display:none}
