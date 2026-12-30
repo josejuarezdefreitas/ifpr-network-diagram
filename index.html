@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>INSTITUTO FEDERAL DO PARANÁ - União da Vitória</title>
-    <link rel="stylesheet" href="style.css?v=20261203-1">
-</head>
+    <link rel="stylesheet" href="style.css?v=20261230-2">
+<link rel="stylesheet" href="fisico.css?v=20261230-2"></head>
 <body>
     <div id="auth-overlay" class="modal-overlay">
         <div class="modal-content">
@@ -39,7 +39,8 @@
         <div class="map-toolbar">
             <div><strong id="mode-label">Modo de consulta</strong> <span id="connection-status">○ Sem conexão</span></div>
             <div class="toolbar-actions">
-                <button id="btn-mode" type="button" disabled aria-pressed="false">Editar mapa</button>
+                <button type="button" id="btn-fisico" disabled>Mapa físico</button>
+<button id="btn-mode" type="button" disabled aria-pressed="false">Editar mapa</button>
                 <button id="btn-undo" type="button" disabled>Desfazer</button>
                 <button id="btn-redo" type="button" disabled>Refazer</button>
                 <button id="btn-fullscreen" type="button">Tela cheia</button>
@@ -187,7 +188,12 @@
         </div>
     </div>
 
-    <script type="module" src="main.js?v=20261203-1"></script>
+    <dialog id="fisico" aria-label="Mapa físico">
+<div class="tools"><h1>Mapa físico</h1><select aria-label="Planta"></select><button class="zoomOut" aria-label="Reduzir">−</button><button class="zoomIn" aria-label="Ampliar">+</button><button class="back">Voltar ao mapa lógico</button></div>
+<div class="layout"><div class="sheet"><div class="planta"></div></div>
+<div class="info"><select class="room" aria-label="Sala"></select><input type="search" placeholder="Buscar em todo o campus" aria-label="Buscar equipamento"><h2></h2><div class="count"></div><div class="records"></div></div></div>
+<div class="note"></div><div class="seatStatus" role="status"></div></dialog>
+<script type="module" src="main.js?v=20261230-2"></script>
 </body>
 
 </html>

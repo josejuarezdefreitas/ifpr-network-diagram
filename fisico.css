@@ -1,0 +1,31 @@
+#btn-fisico{background:#086554;color:white;border:0;border-radius:7px;padding:8px 12px}
+#fisico{margin:auto;border:none;border-radius:16px;width:96vw;max-width:1580px;height:94vh;padding:18px;background:#eff4f3;color:#153d38;font:15px system-ui}
+#fisico::backdrop{background:#0b212acd}
+#fisico[open]{display:flex;flex-direction:column;gap:14px}
+#fisico .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#fisico h1{font-size:21px;margin-right:auto}
+#fisico button,#fisico select,#fisico input{font:inherit;border:1px solid #bcd1cd;border-radius:8px;background:white;color:#153d38;padding:8px;max-width:100%}
+#fisico .back{background:#075e51;color:white}
+#fisico .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,26%);gap:14px;flex:1;min-height:0}
+#fisico .sheet,#fisico .info{overflow:auto;border-radius:12px;background:white;min-height:0}
+#fisico .planta{position:relative;margin:auto}
+#fisico img{display:block;width:100%}
+#fisico .planta button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;width:clamp(20px,2.2vw,32px);aspect-ratio:1;background:#235876;color:white;box-shadow:0 1px 4px #16334566;border:2px solid white;font-weight:bold}
+#fisico .planta button:hover,#fisico button[aria-pressed=true]{background:#017554;outline:3px solid #60e9b9;z-index:2}
+#fisico .info{padding:15px}
+#fisico .info>*{width:100%;margin-bottom:12px}
+#fisico h2{font-size:19px;line-height:1.25}
+#fisico .records button{display:block;text-align:left;width:100%;margin-bottom:7px;overflow-wrap:anywhere}
+#fisico .records button:hover{background:#e0f4ee}
+#fisico .records span{display:block;font-size:13px;margin-top:6px;color:#496460}
+#fisico .note,#fisico .count{font-size:13px;color:#3b5b55}
+@media(max-width:780px){#fisico .layout{grid-template-columns:1fr;grid-template-rows:45% 1fr}#fisico{padding:9px}#fisico h1{display:none}#fisico .tools select{max-width:60%}}
+
+#fisico .planta button.seat{border-radius:6px;background:#913d11;font-size:13px}
+#fisico .placing{cursor:crosshair}
+#fisico .records button[aria-pressed=true] span{color:white}
+#fisico .note{font-weight:600}
+
+#fisico .seatStatus{font-size:14px;font-weight:600;color:#075e51}
+#fisico .seatStatus.error{color:#9a301b}
+#fisico .seatmode[aria-pressed=true]{background:#086554;color:white}

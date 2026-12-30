@@ -1,3 +1,4 @@
+import {iniciar} from './fisico.js?v=20261230-2'
 // ===================================================================================
 // ARQUIVO: main.js (Versão Melhorada com Autenticação)
 // ===================================================================================
@@ -27,6 +28,7 @@ import { clone, equal, normalizeState, mergeChanges, safeUrl, searchText, connec
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 const auth = getAuth(app);
+let physical = null, seatSaving = false
 const diagramStateRef = ref(database, 'diagramState');
 
 // --- ELEMENTOS DO DOM ---
@@ -67,6 +69,7 @@ function status(message, error = false) {
     $('sync-status').classList.toggle('error', error);
 }
 function refreshControls() {
+    $('btn-fisico').disabled=!loaded || !auth.currentUser || !physical?.catalog;
     document.body.classList.toggle('edit-mode', editing);
     document.querySelectorAll('.template-item, #btn-import, #btn-clear').forEach(el => el.disabled = !canEdit());
     $('btn-mode').disabled = !loaded || saving || !!pending;
@@ -78,7 +81,7 @@ function refreshControls() {
     $('btn-redo').disabled = !canEdit() || !redoStack.length;
     $('btn-retry-save').hidden = !pending || saving;
     $('btn-server').hidden = !pending || saving;
-    $('btn-logout').disabled = saving;
+    $('btn-logout').disabled = saving || seatSaving;
     $('connection-status').textContent = connected ? '● Conectado' : '○ Sem conexão';
     $('connection-status').classList.toggle('offline', !connected);
 }
@@ -98,12 +101,16 @@ function loadState() {
     }, 15000);
     unsubscribeConnection = onValue(ref(database, '.info/connected'), snap => {
         connected = snap.val() === true;
+        if ($('fisico').open) mostrarFisico(devices,physical,connected);
         if (loaded && !saving && !pending) status(connected ? 'Mapa sincronizado.' : 'Sem conexão. Edição pausada; os dados exibidos podem estar desatualizados.', !connected);
         refreshControls();
     });
     unsubscribeState = onValue(diagramStateRef, snap => {
         try {
-            remoteState = normalizeState(snap.val());
+            const raw = snap.val();
+            physical = raw?.physicalV1 || null;
+            remoteState = normalizeState(raw);
+            if ($('fisico').open) mostrarFisico(devices,physical,connected);
             const firstLoad = !loaded;
             loaded = true; clearTimeout(loadTimer);
             if (!saving && !pending && !busyInteraction && !currentlyEditingDeviceId && !editingConnection) {
@@ -228,7 +235,26 @@ function focusDevice(id) {
     panY = diagram.clientHeight / 2 - d.y - el.offsetHeight / 2;
     selectedDeviceIds = [id]; applyViewTransform(); updateSelectionVisuals(); el.focus({preventScroll:true});
 }
+async function saveSeat(key, before, xy) {
+    const user = auth.currentUser;
+    if (!user || !connected || !loaded || pending || saving || seatSaving) throw Error('Conecte-se e conclua as alterações pendentes antes de posicionar.');
+    const path = ref(database,'diagramState/physicalV1/seats/'+key);
+    const revision = crypto.randomUUID();
+    seatSaving = true;
+    refreshControls();
+    try {
+        const result = await runTransaction(path, current => {
+            if (auth.currentUser?.uid !== user.uid || !equal(current,before)) return;
+            return xy ? {x:xy[0],y:xy[1],revision} : null;
+        }, {applyLocally:false});
+        if (!result.committed) throw Error('Outra sessão alterou a mesa. Confira a posição atual e selecione novamente.');
+    } finally { seatSaving=false;refreshControls(); }
+}
+let mostrarFisico
 function setupToolbar() {
+    mostrarFisico=iniciar($('fisico'),id=>{$('btn-filters-clear').click();focusDevice(id)},saveSeat)
+    $('btn-fisico').onclick=()=>{if(loaded&&auth.currentUser){mostrarFisico(devices,physical,connected);$('fisico').showModal()}}
+
     $('btn-mode').addEventListener('click', () => { editing = !editing; cancelConnectionMode(); refreshControls(); });
     $('btn-reload').addEventListener('click', () => { if (!saving) loadState(); });
     $('btn-retry-save').addEventListener('click', () => saveState({history:false}));
@@ -236,7 +262,7 @@ function setupToolbar() {
         if (saving || !connected || !confirm('Descartar a edição local e carregar a versão do servidor? Exporte o JSON antes se quiser guardar sua cópia.')) return;
         try {
             const snapshot = await get(diagramStateRef);
-            remoteState = normalizeState(snapshot.val());
+            physical=snapshot.val()?.physicalV1 || null;remoteState = normalizeState(snapshot.val());
             pending = null; preserveDraft(); undoStack=[]; redoStack=[]; applyRemote(); status('Versão do servidor carregada.');
         } catch (error) { status(`Não foi possível carregar: ${error.message}. Sua edição local foi preservada.`, true); }
     });
@@ -307,7 +333,7 @@ onAuthStateChanged(auth, user => {
             startDiagramApp();
         }
     } else {
-        authOverlay.style.display = 'flex';
+        physical=null;mostrarFisico?.reset();$('fisico').close();authOverlay.style.display = 'flex';
         mainContent.style.display = 'none';
         userStatus.style.display = 'none';
         isAppInitialized = false;
@@ -357,6 +383,7 @@ function setupEventListeners() {
     });
 
     document.addEventListener('keydown', (e) => {
+        if ($('fisico').open) return;
         const activeEl = document.activeElement.closest('input, textarea, select, [contenteditable=true], [role=dialog]') ? 'INPUT' : '';
         if (e.code === 'Space' && !isSpacebarDown && activeEl !== 'INPUT') {
             e.preventDefault(); isSpacebarDown = true;
@@ -450,6 +477,7 @@ function setupEventListeners() {
 }
 
 function render() {
+    if($('fisico').open)mostrarFisico(devices,physical,connected);
     if (!canvas || !connectionsSvg) return;
     canvas.querySelectorAll('.network-device').forEach(el => el.remove());
     (devices || []).forEach(device => {
